@@ -1,0 +1,491 @@
+// components/ProfilePage.js
+import {
+  View, Text, TouchableOpacity, ScrollView, StyleSheet, Switch,
+} from "react-native";
+import { useState } from "react";
+import { DARK_BLUE, RED } from "../token";
+
+const GREEN = "#16A34A";
+
+/* ── Mock logged-in user – swap with real auth state ── */
+const MOCK_USER = null; // set to object below to preview logged-in state
+// const MOCK_USER = {
+//   name: "Sajan Thapa",
+//   nameNp: "साजन थापा",
+//   email: "sajan@example.com",
+//   phone: "९८४१२३४५६७",
+//   joined: "माघ २०८०",
+//   avatar: "🧑‍💻",
+//   badges: ["🏏 क्रिकेट प्रेमी", "⚽ फुटबल फ्यान", "🥇 पहिलो दर्ता"],
+// };
+
+const SPORT_PREFERENCES = [
+  { id: "cricket",    label: "क्रिकेट",     emoji: "🏏" },
+  { id: "football",   label: "फुटबल",       emoji: "⚽" },
+  { id: "basketball", label: "बास्केटबल",   emoji: "🏀" },
+  { id: "badminton",  label: "ब्याडमिन्टन", emoji: "🏸" },
+  { id: "volleyball", label: "भलिबल",       emoji: "🏐" },
+  { id: "athletics",  label: "एथ्लेटिक्स",  emoji: "🏃" },
+];
+
+export default function ProfilePage({ onNavigate }) {
+  const [user] = useState(MOCK_USER);
+
+  return user ? (
+    <LoggedInProfile user={user} onNavigate={onNavigate} />
+  ) : (
+    <GuestProfile onNavigate={onNavigate} />
+  );
+}
+
+/* ─────────────────────────────────────────
+   GUEST VIEW
+───────────────────────────────────────── */
+function GuestProfile({ onNavigate }) {
+  const [favSports, setFavSports] = useState(["cricket", "football"]);
+
+  const toggleSport = (id) =>
+    setFavSports((prev) =>
+      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]
+    );
+
+  return (
+    <ScrollView style={s.page} showsVerticalScrollIndicator={false}>
+      {/* Hero */}
+      <View style={s.guestHero}>
+        <View style={s.avatarCircle}>
+          <Text style={s.avatarEmoji}>👤</Text>
+        </View>
+        <Text style={s.guestTitle}>नमस्ते!</Text>
+        <Text style={s.guestSub}>
+          आफ्नो खेलकुद अनुभव व्यक्तिगत बनाउन लगइन गर्नुहोस्।
+        </Text>
+
+        <View style={s.authRow}>
+          <TouchableOpacity
+            style={s.loginBtn}
+            onPress={() => onNavigate("login")}
+          >
+            <Text style={s.loginTxt}>🔑  लगइन गर्नुहोस्</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={s.registerBtn}
+            onPress={() => onNavigate("register")}
+          >
+            <Text style={s.registerTxt}>🚀  दर्ता गर्नुहोस्</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Benefits */}
+      <View style={s.section}>
+        <Text style={s.sectionTitle}>दर्ता गर्नाले के पाइन्छ?</Text>
+        {[
+          { emoji: "🔔", title: "ब्रेकिङ अलर्ट", sub: "मनपर्ने खेलको सूचना तुरुन्त पाउनुहोस्" },
+          { emoji: "⭐", title: "पसन्दीदा सेभ गर्नुस्", sub: "समाचार र खेलाडी बुकमार्क गर्नुहोस्" },
+          { emoji: "💬", title: "टिप्पणी गर्नुहोस्", sub: "समुदायमा आफ्नो विचार राख्नुहोस्" },
+          { emoji: "🏆", title: "लिडरबोर्ड", sub: "क्विजमा भाग लिई अंक कमाउनुहोस्" },
+        ].map((b, i) => (
+          <View key={i} style={s.benefitCard}>
+            <View style={s.benefitIconBg}>
+              <Text style={s.benefitEmoji}>{b.emoji}</Text>
+            </View>
+            <View style={s.benefitBody}>
+              <Text style={s.benefitTitle}>{b.title}</Text>
+              <Text style={s.benefitSub}>{b.sub}</Text>
+            </View>
+          </View>
+        ))}
+      </View>
+
+      {/* Sport preferences preview */}
+      <View style={s.section}>
+        <Text style={s.sectionTitle}>मनपर्ने खेल छान्नुहोस्</Text>
+        <Text style={s.sectionHint}>दर्ता पछि यी अनुसार सामग्री देखाइनेछ</Text>
+        <View style={s.sportGrid}>
+          {SPORT_PREFERENCES.map((sp) => {
+            const active = favSports.includes(sp.id);
+            return (
+              <TouchableOpacity
+                key={sp.id}
+                style={[s.sportChip, active && s.sportChipActive]}
+                onPress={() => toggleSport(sp.id)}
+              >
+                <Text style={s.sportChipEmoji}>{sp.emoji}</Text>
+                <Text style={[s.sportChipTxt, active && s.sportChipTxtActive]}>
+                  {sp.label}
+                </Text>
+                {active && <Text style={s.checkmark}>✓</Text>}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={{ height: 32 }} />
+    </ScrollView>
+  );
+}
+
+/* ─────────────────────────────────────────
+   LOGGED-IN VIEW
+───────────────────────────────────────── */
+function LoggedInProfile({ user, onNavigate }) {
+  const [notifEnabled, setNotifEnabled] = useState(true);
+  const [darkMode, setDarkMode]         = useState(false);
+  const [nepaliLang, setNepaliLang]     = useState(true);
+
+  const MENU_SECTIONS = [
+    {
+      title: "खाता",
+      items: [
+        { emoji: "✏️", label: "प्रोफाइल सम्पादन",     action: () => onNavigate("edit-profile") },
+        { emoji: "🔒", label: "पासवर्ड परिवर्तन",     action: () => onNavigate("change-password") },
+        { emoji: "📱", label: "फोन नम्बर अपडेट",      action: () => onNavigate("update-phone") },
+      ],
+    },
+    {
+      title: "मेरो गतिविधि",
+      items: [
+        { emoji: "⭐", label: "बुकमार्क गरिएका",       action: () => onNavigate("bookmarks") },
+        { emoji: "💬", label: "मेरा टिप्पणीहरू",      action: () => onNavigate("my-comments") },
+        { emoji: "🏆", label: "मेरो स्कोर",            action: () => onNavigate("my-score") },
+      ],
+    },
+    {
+      title: "सेटिङ",
+      items: [
+        {
+          emoji: "🔔",
+          label: "सूचना",
+          toggle: true,
+          value: notifEnabled,
+          onToggle: setNotifEnabled,
+        },
+        {
+          emoji: "🌙",
+          label: "डार्क मोड",
+          toggle: true,
+          value: darkMode,
+          onToggle: setDarkMode,
+        },
+        {
+          emoji: "🇳🇵",
+          label: "नेपाली भाषा",
+          toggle: true,
+          value: nepaliLang,
+          onToggle: setNepaliLang,
+        },
+      ],
+    },
+    {
+      title: "अन्य",
+      items: [
+        { emoji: "❓", label: "सहायता",               action: () => onNavigate("help") },
+        { emoji: "📄", label: "गोपनीयता नीति",        action: () => onNavigate("privacy") },
+        { emoji: "ℹ️", label: "एपबारे",               action: () => onNavigate("about") },
+      ],
+    },
+  ];
+
+  return (
+    <ScrollView style={s.page} showsVerticalScrollIndicator={false}>
+      {/* Profile hero */}
+      <View style={s.profileHero}>
+        <View style={s.userAvatarCircle}>
+          <Text style={s.userAvatar}>{user.avatar}</Text>
+        </View>
+        <Text style={s.userName}>{user.nameNp}</Text>
+        <Text style={s.userNameEn}>{user.name}</Text>
+        <Text style={s.userMeta}>📧 {user.email}  •  📱 {user.phone}</Text>
+        <Text style={s.userJoined}>सदस्य भएको: {user.joined}</Text>
+
+        {/* Badges */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={s.badgeRow}
+        >
+          {user.badges.map((b, i) => (
+            <View key={i} style={s.badgeChip}>
+              <Text style={s.badgeTxt}>{b}</Text>
+            </View>
+          ))}
+        </ScrollView>
+
+        <TouchableOpacity style={s.editProfileBtn} onPress={() => onNavigate("edit-profile")}>
+          <Text style={s.editProfileTxt}>✏️  प्रोफाइल सम्पादन गर्नुहोस्</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Stats strip */}
+      <View style={s.statsStrip}>
+        {[
+          { label: "बुकमार्क",   value: "१२", emoji: "⭐" },
+          { label: "टिप्पणी",   value: "४७", emoji: "💬" },
+          { label: "क्विज अंक", value: "३२०", emoji: "🏆" },
+        ].map((stat, i) => (
+          <TouchableOpacity key={i} style={s.statBox}>
+            <Text style={s.statEmoji}>{stat.emoji}</Text>
+            <Text style={s.statValue}>{stat.value}</Text>
+            <Text style={s.statLabel}>{stat.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* Menu sections */}
+      {MENU_SECTIONS.map((sec, si) => (
+        <View key={si} style={s.section}>
+          <Text style={s.sectionTitle}>{sec.title}</Text>
+          <View style={s.menuCard}>
+            {sec.items.map((item, ii) => (
+              <View key={ii}>
+                {item.toggle ? (
+                  <View style={[s.menuItem, ii < sec.items.length - 1 && s.menuBorder]}>
+                    <Text style={s.menuEmoji}>{item.emoji}</Text>
+                    <Text style={s.menuLabel}>{item.label}</Text>
+                    <Switch
+                      value={item.value}
+                      onValueChange={item.onToggle}
+                      trackColor={{ false: "#D1D5DB", true: DARK_BLUE + "99" }}
+                      thumbColor={item.value ? DARK_BLUE : "#9CA3AF"}
+                    />
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={[s.menuItem, ii < sec.items.length - 1 && s.menuBorder]}
+                    onPress={item.action}
+                  >
+                    <Text style={s.menuEmoji}>{item.emoji}</Text>
+                    <Text style={s.menuLabel}>{item.label}</Text>
+                    <Text style={s.menuArrow}>›</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
+
+      {/* Logout */}
+      <View style={s.logoutSection}>
+        <TouchableOpacity style={s.logoutBtn}>
+          <Text style={s.logoutTxt}>🚪  लगआउट गर्नुहोस्</Text>
+        </TouchableOpacity>
+        <Text style={s.versionTxt}>Khelaun Nepal v1.0.0</Text>
+      </View>
+
+      <View style={{ height: 40 }} />
+    </ScrollView>
+  );
+}
+
+/* ─────────────────────────────────────────
+   STYLES
+───────────────────────────────────────── */
+const s = StyleSheet.create({
+  page: { flex: 1, backgroundColor: "#F4F6FB" },
+
+  /* Guest hero */
+  guestHero: {
+    alignItems: "center",
+    backgroundColor: DARK_BLUE,
+    paddingTop: 40,
+    paddingBottom: 32,
+    paddingHorizontal: 24,
+  },
+  avatarCircle: {
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
+  },
+  avatarEmoji: { fontSize: 44 },
+  guestTitle: { fontSize: 26, fontWeight: "800", color: "#fff", marginBottom: 6 },
+  guestSub: {
+    fontSize: 13,
+    color: "rgba(255,255,255,0.65)",
+    textAlign: "center",
+    lineHeight: 19,
+    marginBottom: 24,
+  },
+  authRow: { flexDirection: "row", gap: 12, width: "100%" },
+  loginBtn: {
+    flex: 1,
+    backgroundColor: RED,
+    paddingVertical: 13,
+    borderRadius: 14,
+    alignItems: "center",
+  },
+  loginTxt: { color: "#fff", fontWeight: "700", fontSize: 14 },
+  registerBtn: {
+    flex: 1,
+    backgroundColor: GREEN,
+    paddingVertical: 13,
+    borderRadius: 14,
+    alignItems: "center",
+  },
+  registerTxt: { color: "#fff", fontWeight: "700", fontSize: 14 },
+
+  /* Benefits */
+  section: { paddingHorizontal: 16, marginTop: 20 },
+  sectionTitle: { fontSize: 16, fontWeight: "800", color: DARK_BLUE, marginBottom: 4 },
+  sectionHint: { fontSize: 11, color: "#9CA3AF", marginBottom: 10 },
+
+  benefitCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 8,
+    gap: 14,
+    elevation: 1,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+  },
+  benefitIconBg: {
+    width: 46,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: "#EFF6FF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  benefitEmoji: { fontSize: 22 },
+  benefitBody: { flex: 1 },
+  benefitTitle: { fontSize: 14, fontWeight: "700", color: DARK_BLUE },
+  benefitSub: { fontSize: 12, color: "#6B7280", marginTop: 2 },
+
+  /* Sport chips */
+  sportGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+    marginTop: 4,
+  },
+  sportChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 20,
+    backgroundColor: "#fff",
+    borderWidth: 1.5,
+    borderColor: "#E5E7EB",
+  },
+  sportChipActive: { backgroundColor: DARK_BLUE, borderColor: DARK_BLUE },
+  sportChipEmoji: { fontSize: 16 },
+  sportChipTxt: { fontSize: 13, fontWeight: "600", color: "#4B5563" },
+  sportChipTxtActive: { color: "#fff" },
+  checkmark: { color: "#fff", fontSize: 12, fontWeight: "800" },
+
+  /* Logged-in hero */
+  profileHero: {
+    alignItems: "center",
+    backgroundColor: DARK_BLUE,
+    paddingTop: 36,
+    paddingBottom: 28,
+    paddingHorizontal: 20,
+  },
+  userAvatarCircle: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: "rgba(255,255,255,0.15)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+    borderWidth: 3,
+    borderColor: "rgba(255,255,255,0.3)",
+  },
+  userAvatar:   { fontSize: 52 },
+  userName:     { fontSize: 22, fontWeight: "800", color: "#fff" },
+  userNameEn:   { fontSize: 13, color: "rgba(255,255,255,0.55)", marginBottom: 6 },
+  userMeta:     { fontSize: 12, color: "rgba(255,255,255,0.6)", marginBottom: 4 },
+  userJoined:   { fontSize: 11, color: "rgba(255,255,255,0.4)", marginBottom: 12 },
+  badgeRow:     { gap: 8, paddingVertical: 4, marginBottom: 16 },
+  badgeChip: {
+    backgroundColor: "rgba(255,255,255,0.12)",
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  badgeTxt: { color: "#fff", fontSize: 12, fontWeight: "600" },
+  editProfileBtn: {
+    backgroundColor: "rgba(255,255,255,0.15)",
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.25)",
+  },
+  editProfileTxt: { color: "#fff", fontSize: 13, fontWeight: "600" },
+
+  /* Stats strip */
+  statsStrip: {
+    flexDirection: "row",
+    backgroundColor: "#fff",
+    marginHorizontal: 16,
+    marginTop: -1,
+    borderRadius: 14,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    overflow: "hidden",
+  },
+  statBox: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 14,
+    borderRightWidth: 1,
+    borderRightColor: "#F3F4F6",
+  },
+  statEmoji: { fontSize: 20, marginBottom: 3 },
+  statValue: { fontSize: 18, fontWeight: "800", color: DARK_BLUE },
+  statLabel: { fontSize: 10, color: "#9CA3AF", marginTop: 2 },
+
+  /* Menu */
+  menuCard: {
+    backgroundColor: "#fff",
+    borderRadius: 14,
+    overflow: "hidden",
+    elevation: 1,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+  },
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 12,
+  },
+  menuBorder: { borderBottomWidth: 1, borderBottomColor: "#F3F4F6" },
+  menuEmoji: { fontSize: 20, width: 28 },
+  menuLabel: { flex: 1, fontSize: 14, fontWeight: "600", color: DARK_BLUE },
+  menuArrow: { fontSize: 20, color: "#D1D5DB", fontWeight: "300" },
+
+  /* Logout */
+  logoutSection: { alignItems: "center", marginTop: 28, paddingHorizontal: 16 },
+  logoutBtn: {
+    width: "100%",
+    backgroundColor: "#FEE2E2",
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  logoutTxt: { color: RED, fontSize: 15, fontWeight: "700" },
+  versionTxt: { fontSize: 11, color: "#D1D5DB" },
+});
