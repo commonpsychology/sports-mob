@@ -1,22 +1,22 @@
-import { View } from "react-native";
+import { View, ScrollView } from "react-native";
 import { NavProvider, useNav } from "../components/NavigationContext";
-import TopHeader     from "../components/TopHeader";
-import BottomTabBar  from "../components/BottomTabBar";
-import HeroSlider    from "../components/HeroSlider";
-import StatsBar      from "../components/StatsBar";
-import FeatureSection  from "../components/FeatureSection";
-import ProgramSection  from "../components/ProgramSection";
-import LoginPage     from "./LoginPage";
-import RegisterPage  from "./RegisterPage";
+import TopHeader        from "../components/TopHeader";
+import BottomTabBar     from "../components/BottomTabBar";
+import HeroSlider       from "../components/HeroSlider";
+import StatsBar         from "../components/StatsBar";
+import FeatureSection   from "../components/FeatureSection";
+import ProgramSection   from "../components/ProgramSection";
+import LoginPage        from "./LoginPage";
+import RegisterPage     from "./RegisterPage";
 import ResetPasswordPage from "./ResetPasswordPage";
-import SportsPage    from "./SportsPage";
-import NewsPage      from "./NewsPage";
-import ProfilePage   from "./ProfilePage";
-import { ScrollView } from "react-native";
-import { useState }  from "react";
+import VerifyOtpPage    from "./VerifyOtpPage";
+import SportsPage       from "./SportsPage";
+import NewsPage         from "./NewsPage";
+import ProfilePage      from "./ProfilePage";
+import { useState }     from "react";
 
 function AppInner() {
-  const { screen, navigate } = useNav();
+  const { screen, params, navigate } = useNav();
   const [activeTab, setActiveTab] = useState("home");
 
   const handleTab = (tab) => {
@@ -24,23 +24,23 @@ function AppInner() {
     navigate(tab);
   };
 
-  // Screens that replace the whole page (no header/tabs)
+  // Full-screen pages — no header/tabs
   if (screen === "login")          return <LoginPage onNavigate={navigate} />;
   if (screen === "register")       return <RegisterPage onNavigate={navigate} />;
   if (screen === "reset-password") return <ResetPasswordPage onNavigate={navigate} />;
+  if (screen === "verify-otp")     return <VerifyOtpPage onNavigate={navigate} params={params} />;
 
-  // Screens with header + tabs
+  // Pages with header + tabs
   const renderContent = () => {
     if (screen === "sports")  return <SportsPage />;
     if (screen === "news")    return <NewsPage />;
     if (screen === "profile") return <ProfilePage onNavigate={navigate} />;
-    // default: home
     return (
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-        <HeroSlider      onNavigate={navigate} />
+        <HeroSlider     onNavigate={navigate} />
         <StatsBar />
         <FeatureSection />
-        <ProgramSection  onNavigate={navigate} />
+        <ProgramSection onNavigate={navigate} />
       </ScrollView>
     );
   };

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState } from "react";
 
 const NavContext = createContext(null);
 
@@ -7,8 +7,8 @@ export function NavProvider({ children }) {
   const [params, setParams] = useState({});
 
   const navigate = (name, p = {}) => {
-    setParams(p);
     setScreen(name);
+    setParams(p);
   };
 
   return (
@@ -18,6 +18,4 @@ export function NavProvider({ children }) {
   );
 }
 
-export function useNav() {
-  return useContext(NavContext);
-}
+export const useNav = () => useContext(NavContext);

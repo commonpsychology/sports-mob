@@ -73,7 +73,7 @@ export default function SportsPage({ onNavigate }) {
           <TouchableOpacity
             key={sport.id}
             style={[s.card, { borderTopColor: sport.color }]}
-            onPress={() => onNavigate && onNavigate("sport-detail", { sport })}
+            onPress={() => onNavigate("sport-detail", { sport })}
             activeOpacity={0.75}
           >
             <View style={[s.cardIconBg, { backgroundColor: sport.color + "18" }]}>
@@ -92,8 +92,8 @@ export default function SportsPage({ onNavigate }) {
       {/* Quick Stats Row */}
       <View style={s.statsRow}>
         {[
-          { label: "खेल विधा",   value: "२४+",  emoji: "🏅" },
-          { label: "खेलाडी",    value: "५०K+", emoji: "👤" },
+          { label: "खेल विधा",    value: "२४+",  emoji: "🏅" },
+          { label: "खेलाडी",     value: "५०K+", emoji: "👤" },
           { label: "प्रतियोगिता", value: "१२०+", emoji: "🏆" },
         ].map((stat, i) => (
           <View key={i} style={s.statCard}>
@@ -137,7 +137,12 @@ const s = StyleSheet.create({
   liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#fff" },
   liveTxt: { color: "#fff", fontSize: 11, fontWeight: "800", letterSpacing: 1 },
   featuredSport: { color: "rgba(255,255,255,0.65)", fontSize: 13, fontWeight: "600" },
-  matchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
+  matchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 16,
+  },
   teamBox: { alignItems: "center", flex: 1 },
   teamFlag: { fontSize: 40, marginBottom: 4 },
   teamName: { color: "#fff", fontWeight: "800", fontSize: 16 },

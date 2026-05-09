@@ -1,7 +1,7 @@
 // screens/SplashScreen.js
 import { useState, useEffect } from "react";
 import {
-  View, Image, StyleSheet, Animated, Dimensions, Text
+  View, StyleSheet, Animated, Dimensions, Text
 } from "react-native";
 import { DARK_BLUE, GOLD } from "../token";
 
@@ -28,11 +28,7 @@ export default function SplashScreen({ onDone }) {
   return (
     <Animated.View style={[s.root, { opacity: fadeAnim }]}>
       <View style={s.logoWrap}>
-        <Image
-          source={require("../../assets/images/mainpagelogoentrance.png")}
-          style={s.logo}
-          resizeMode="contain"
-        />
+        <Text style={s.logoEmoji}>🏅</Text>
       </View>
       <Text style={s.title}>खेलौँ नेपाल</Text>
       <Text style={s.sub}>Khelaun NEPAL</Text>
@@ -61,10 +57,8 @@ const s = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 8,
   },
-  logo: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+  logoEmoji: {
+    fontSize: 56,
   },
   title: {
     fontSize: 28,
